@@ -27,6 +27,7 @@ class Voice:
     anchor: int
     words: list = field(repr=False)
     weights: str = field(repr=False)
+    pace: float = None          # phonemes per second at which this voice matches its narrator (None: no pace limit)
 
 
 def _hub(filename):
@@ -72,4 +73,4 @@ def load(name):
     return Voice(c["name"], c["espeak"], c["speed"], 10 ** (c["gain_db"] / 20), c["pitch_hz"],
                  c["sigma_data"],
                  load_file(d / "styles.safetensors")["styles"].float(), c["anchor"], [words(t) for t in c["texts"]],
-                 str(d / "model.safetensors"))
+                 str(d / "model.safetensors"), c.get("pace"))

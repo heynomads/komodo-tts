@@ -141,9 +141,19 @@ class Prosody(nn.Module):
             x = torch.cat([norm(lstm(x)[0], s), style], dim=-1)
         return x
 
-    def durations(self, encoded, speed):
-        d = torch.sigmoid(self.duration_proj(self.lstm(encoded)[0])).sum(-1)
-        return torch.round(d / speed).clamp(min=1).long()[0]
+    def durations(self, encoded, speed, max_pace=None):
+        """Frames per phoneme. max_pace (phonemes per second): a take planned faster is stretched to exactly that pace,
+        and rounded so that its total stays right (rounding each sound alone swallows a small stretch). The first and
+        last phoneme carry the silence at both ends: they are neither counted nor stretched."""
+        raw = torch.sigmoid(self.duration_proj(self.lstm(encoded)[0])).sum(-1)[0] / speed
+        d = torch.round(raw).clamp(min=1).long()
+        if max_pace and len(d) > 2:
+            inner = len(d) - 2
+            if inner / (float(d[1:-1].sum()) * FRAME / SAMPLE_RATE) > max_pace:
+                want = inner / max_pace * SAMPLE_RATE / FRAME                 # frames for the inner phonemes
+                total = torch.round(torch.cumsum(raw[1:-1] * (want / float(raw[1:-1].sum())), 0))
+                d[1:-1] = torch.diff(total, prepend=total.new_zeros(1)).clamp(min=1).long()
+        return d
 
     def curves(self, frames, s):
         x = self.shared(frames)[0].transpose(1, 2)
@@ -324,10 +334,11 @@ class KomodoModel(nn.Module):
         self.decoder = Decoder()
 
     @torch.inference_mode()
-    def melody(self, tokens, ref, rng, *, keep=None, speed=1.0, steps=10, alpha=0.3, beta=0.7):
+    def melody(self, tokens, ref, rng, *, keep=None, speed=1.0, max_pace=None, steps=10, alpha=0.3, beta=0.7):
         """Phoneme ids and a reference style -> everything the decoder needs. alpha / beta: share of the drawn style
         in the sound half / the melody half; the rest comes from the reference. keep: the caller only wants the first
-        `keep` phonemes, so "samples" says where they end."""
+        `keep` phonemes, so "samples" says where they end. max_pace: phonemes per second; a take planned faster is
+        slowed to it (the first and last phoneme carry the silence at both ends, so they are left out of the count)."""
         device = next(self.parameters()).device
         tokens, ref = torch.as_tensor(tokens, device=device).view(1, -1), ref.to(device)
         text, bert = self.text_encoder(tokens), self.bert(tokens)
@@ -335,7 +346,7 @@ class KomodoModel(nn.Module):
         sound = alpha * drawn[:, :STYLE] + (1 - alpha) * ref[:, :STYLE]
         s = beta * drawn[:, STYLE:] + (1 - beta) * ref[:, STYLE:]
         encoded = self.prosody.encode(self.bert_encoder(bert), s)
-        d = self.prosody.durations(encoded, speed)
+        d = self.prosody.durations(encoded, speed, max_pace)
         if keep is not None:
             d[keep - 1] = max(int(d[keep - 1]), 14)         # 0.35 s on the full stop: room for the word to fade out
         # stretch every phoneme to its length, then shift right by one frame, as the decoder was trained

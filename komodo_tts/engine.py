@@ -42,6 +42,8 @@ SHORT = 15                      # phonemes: anything shorter ("Yes.") is outside
 CARRIER = "She walked home with the others."          # ... so it is spoken with this behind it, which is cut off again.
                                 # Not a hard consonant first: before "Two people ..." the voices said "goat" for "go"
 MAX_PITCH, MAX_ENERGY = 600.0, 14.0     # 246 ordinary sentences in six voices stayed below 350 Hz and 9.6
+PACE_LIMIT = 1.0                # no take faster than the voice's narrator usually speaks. Some draws ran 20-30 % faster
+                                # (willow: a third of 60 takes over 1.10); Marvin heard one as "sped up" (28 Dec 2026)
 
 
 def file_options(name):
@@ -170,11 +172,12 @@ class Komodo:
     def _melody(self, line, speed, seed):
         sentence, ids, _ = line
         keep, ref = None, self._reference(sentence)
+        limit = self.voice.pace * speed * PACE_LIMIT if self.voice.pace else None
         if len(ids) < SHORT:
             ids, keep = T.with_carrier(sentence, CARRIER, self.voice.espeak)
         for retry in range(4):                      # a melody no human voice could have is a misfire: draw another one
             rng = torch.Generator().manual_seed(int(hashlib.md5(sentence.encode()).hexdigest()[:8], 16) + seed + 7919 * retry)
-            m, samples = self.model.melody(ids, ref, rng, keep=keep, speed=speed)
+            m, samples = self.model.melody(ids, ref, rng, keep=keep, speed=speed, max_pace=limit)
             if m["pitch"].max() <= MAX_PITCH and m["energy"].max() <= MAX_ENERGY:
                 break
         m["pitch"], m["energy"] = m["pitch"].clamp(max=MAX_PITCH), m["energy"].clamp(max=MAX_ENERGY)

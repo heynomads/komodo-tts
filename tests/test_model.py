@@ -46,6 +46,18 @@ def test_nothing_to_say(komodo):
         komodo.say("Hi.", speed=9)
 
 
+def test_pace_limit_slows_only_rushed_takes(komodo):
+    import dataclasses
+    plain = komodo.say("Two three four five six seven.")
+    try:
+        komodo.voice = dataclasses.replace(komodo.voice, pace=1000.0)      # far above any take: nothing changes
+        assert np.array_equal(komodo.say("Two three four five six seven."), plain)
+        komodo.voice = dataclasses.replace(komodo.voice, pace=2.0)         # far below: the take is slowed to it
+        assert len(komodo.say("Two three four five six seven.")) > 2 * len(plain)
+    finally:
+        komodo.voice = dataclasses.replace(komodo.voice, pace=None)
+
+
 def test_melody_shaping():
     pitch = torch.tensor([[0.0] * 5 + [100.0, 110, 120, 130, 140] * 4])
     wide = shape_melody(pitch, spread=1.25)
