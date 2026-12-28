@@ -1,0 +1,1 @@
+Here is the surprising part. A model with only a few billion parameters can now read a page aloud so naturally that most listeners cannot tell it apart from a person.

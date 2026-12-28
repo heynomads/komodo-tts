@@ -1,0 +1,112 @@
+Komodo (komodo-tts)
+Copyright 2026 Marvin Salimi
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+Komodo is built on StyleTTS 2 (yl4579, MIT). Kokoro-82M (hexgrad, Apache-2.0)
+is used only by the Kokoro track (the German base, the KokoroVocosHead and
+Kokoro-track voices). This repository does not vendor any of their source
+trees or weights; the training scripts clone upstream code and download
+weights at pinned versions. The following works are used, adapted or
+referenced.
+
+--------------------------------------------------------------------------------
+MODELS AND CODE
+--------------------------------------------------------------------------------
+
+StyleTTS2
+  Author:   Yinghao Aaron Li et al. (yl4579)
+  Source:   https://github.com/yl4579/StyleTTS2
+            pinned: 5cedc71c333f8d8b8551ca59378bdcc7af4c9529
+  License:  MIT License
+  Use:      architecture and training code of every Komodo model. The
+            default track trains with the official repository (cloned, not
+            copied); render/komodo_session.py follows its inference code.
+            The Kokoro track uses it through the kikiri-tts fork below.
+
+StyleTTS2-LibriTTS (pre-trained checkpoint)
+  Author:   Yinghao Aaron Li et al. (yl4579)
+  Source:   https://huggingface.co/yl4579/StyleTTS2-LibriTTS
+            pinned revision: 3aa7ba7f8f275ec13dce21682a61494c35089e2a
+            file: Models/LibriTTS/epochs_2nd_00020.pth (+ config.yml)
+  Terms:    as published with the weights. Our reading: commercial use is
+            fine when the voice is that of an open-access speaker (for
+            example a LibriTTS or Hi-Fi TTS reader); otherwise listeners must
+            be told that the speech is synthetic. Read the model card and the
+            upstream README yourself before you publish audio.
+  Use:      base weights of the default track (downloaded, never bundled).
+
+Kokoro-82M
+  Author:   hexgrad
+  Source:   https://huggingface.co/hexgrad/Kokoro-82M
+            https://github.com/hexgrad/kokoro
+  License:  Apache License 2.0
+  Use:      Kokoro track only: base weights of the German base and of
+            Kokoro-track voices, and the text features the KokoroVocosHead
+            was trained on (converted, never bundled); the `kokoro` Python
+            package is used for Kokoro-track inference.
+
+kikiri-tts (formerly kokoro-deutsch)
+  Author:   semidark
+  Source:   https://github.com/semidark/kikiri-tts
+            pinned: a12d0410e89841e6f3c09958ae5c072f90ae1d49
+            (StyleTTS2 submodule b1956da84bf4a6ccc88f2440078024f1c4bfec7d,
+             kokoro submodule b96fef95e6a746495f92443fac7c688f90fc57fc)
+  License:  Apache License 2.0
+  Use:      Kokoro track: the Kokoro fine-tuning recipe and patched
+            StyleTTS2 fork it trains with. configs/komodo_melody.yml and
+            german/config_german_base.yml are derived from its
+            configs/config_german_ft.yml (changes marked in the files).
+            Its scripts/extract_voicepack.py is called, not copied.
+
+Vocos
+  Author:   Gemelo AI
+  Source:   https://github.com/gemelo-ai/vocos
+            pinned: c859e3b7b534f3776a357983029d34170ddd6fc3
+  License:  MIT License
+  Use:      ConvNeXtBlock, ISTFTHead, discriminators and losses imported by
+            the KokoroVocosHead scripts (installed, not copied).
+
+--------------------------------------------------------------------------------
+DATASETS (none are redistributed in this repository)
+--------------------------------------------------------------------------------
+
+HUI-Audio-Corpus-German
+  Authors:  Pascal Puchtler, Johannes Wirth, René Peinl (Hof University)
+  Source:   https://github.com/iisys-hof/HUI-Audio-Corpus-German
+  License:  CC0 1.0, as stated by the dataset authors (verify at the source)
+  Use:      training data of the Komodo German base.
+
+LibriTTS-R
+  Authors:  Yuma Koizumi et al. (Google); derived from LibriTTS
+  Source:   https://www.openslr.org/141/
+  License:  CC BY 4.0
+  Use:      training data of the KokoroVocosHead universal checkpoint.
+
+Hi-Fi TTS
+  Authors:  Evelina Bakhturina, Vitaly Lavrukhin, Boris Ginsburg, Yang Zhang (NVIDIA)
+  Source:   https://www.openslr.org/109/
+  License:  CC BY 4.0
+  Use:      training data of the six library voices (one reader each;
+            transcripts from the dataset's manifests; recordings selected for
+            low noise, denoised and cut into clips).
+
+--------------------------------------------------------------------------------
+TOOLS (required at run time, not bundled)
+--------------------------------------------------------------------------------
+
+espeak-ng            GPLv3. NOT bundled in this package. `pip install komodo-tts`
+                     installs it as a separate package (espeakng-loader), and
+                     komodo_tts/text.py calls that library for the phonemes.
+                     The training scripts call it through phonemizer / misaki.
+misaki               Kokoro's G2P (hexgrad), Apache-2.0.
+phonemizer(-fork)    GPLv3 Python wrapper around espeak-ng; training scripts only,
+                     installed, not bundled.
+WavLM (microsoft/wavlm-base-plus)   SLM critic during training; MIT.
+faster-whisper / Whisper            transcription and intelligibility gates; MIT.
+PANNs (panns-inference)             music tagging in tools/corpus_trial.py; MIT.
+resemblyzer                         speaker-purity screening; Apache-2.0.
+DeepFilterNet                       optional training-data denoising; MIT / Apache-2.0.
+monotonic_align (resemble-ai)       alignment; MIT.
+
+Licence names above are given for convenience; the upstream licence files
+are authoritative.

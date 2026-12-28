@@ -1,0 +1,98 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Komodo German base — multi-speaker warm start of Kokoro-82M on
+# HUI-Audio-Corpus-German (13 speakers, 29.6 h).
+#
+# KOKORO TRACK. Stage 1 is exactly what produced the stage-1 checkpoint we
+# release (10 epochs, batch 8, val loss 0.306). Stage 2 values are those of
+# the "take 4" rerun with style diffusion and joint training ON (trained under
+# the older kokoro-deutsch code and NOT released; stage 2 is to be retrained
+# with these values on pinned kikiri-tts, see WEIGHTS.md); our first stage-2 attempt
+# had diff_epoch 999 / joint_epoch 99 / lambda_diff = lambda_sty = 0 and
+# produced a model whose fresh synthesis was a drone (docs/GERMAN.md).
+#
+# Derived from kikiri-tts configs/config_german_ft.yml (Apache-2.0). Paths are
+# filled in by configs/make_config.py --base german/config_german_base.yml.
+# ─────────────────────────────────────────────────────────────────────────────
+batch_size: 8                       # A40/L40S 48 GB ceiling for stage 2 (12 and 16 OOM'd)
+epochs: 4
+epochs_1st: 10
+epochs_2nd: 4                       # take 4: 4 epochs on a ~6.1k-clip balanced subset (budget fit)
+save_freq: 1
+pretrained_model: "/path/to/train_dir/kokoro_base.pth"
+first_stage_path: first_stage.pth
+load_only_params: true
+second_stage_load_pretrained: false
+log_dir: logs/komodo-de
+log_interval: 5
+data_params:
+  train_data: "/path/to/train_dir/train_list.txt"
+  val_data: "/path/to/train_dir/val_list.txt"
+  root_path: "/path/to/train_dir/wavs"
+  OOD_data: "/path/to/train_dir/OOD_texts.txt"
+  min_length: 50
+  num_workers: 8
+preprocess_params:
+  sr: 24000
+  spect_params: {n_fft: 2048, win_length: 1200, hop_length: 300, n_mels: 80, fmin: 0, fmax: 8000}
+model_params:
+  dim_in: 64
+  n_token: 178
+  hidden_dim: 512
+  style_dim: 128
+  max_dur: 50
+  multispeaker: true                # 13 speakers
+  n_mels: 80
+  dropout: 0.2
+  n_layer: 3
+  text_encoder_kernel_size: 5
+  decoder:
+    type: istftnet
+    upsample_rates: [10, 6]
+    upsample_kernel_sizes: [20, 12]
+    upsample_initial_channel: 512
+    resblock_kernel_sizes: [3, 7, 11]
+    resblock_dilation_sizes: [[1, 3, 5], [1, 3, 5], [1, 3, 5]]
+    gen_istft_n_fft: 20
+    gen_istft_hop_size: 5
+  diffusion:
+    embedding_mask_proba: 0.1
+    transformer: {num_layers: 3, num_heads: 8, head_features: 64, multiplier: 2}
+    dist: {sigma_data: 0.2, estimate_sigma_data: true, mean: -3.0, std: 1.0}
+  plbert:
+    hidden_size: 768
+    num_attention_heads: 12
+    intermediate_size: 2048
+    max_position_embeddings: 512
+    num_hidden_layers: 12
+    dropout: 0.1
+  slm: {model: microsoft/wavlm-base-plus, sr: 16000, hidden: 768, nlayers: 13, initial_channel: 64}
+loss_params:
+  lambda_gen: 1.0
+  lambda_mel: 5.0
+  lambda_dur: 1.0
+  lambda_ce: 20.0
+  lambda_F0: 1.0
+  lambda_norm: 1.0
+  lambda_s2s: 1.0
+  lambda_mono: 1.0
+  lambda_slm: 1.0
+  lambda_diff: 1.0                  # take 4 (first attempt: 0.0)
+  lambda_sty: 1.0                   # take 4 (first attempt: 0.0)
+  TMA_epoch: 0
+  diff_epoch: 2                     # take 4 (first attempt: 999)
+  joint_epoch: 3                    # take 4 (first attempt: 99)
+optimizer_params: {lr: 0.0001, bert_lr: 1.0e-05, ft_lr: 0.0001}
+training:                           # dead config, kept for upstream compatibility
+  epochs: 10
+  batch_size: 4
+  save_freq: 2
+  log_interval: 10
+  eval_interval: 500
+  pretrained_model: "/path/to/train_dir/kokoro_base.pth"
+  load_only_params: true
+  second_stage_load_pretrained: false
+F0_path: Utils/JDC/bst.t7
+ASR_config: Utils/ASR/config.yml
+ASR_path: Utils/ASR/epoch_00080.pth
+PLBERT_dir: Utils/PLBERT/
+slmadv_params: {min_len: 100, max_len: 500, batch_percentage: 0.5, iter: 10, thresh: 5, scale: 0.01, sig: 1.5}

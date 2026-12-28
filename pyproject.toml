@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "komodo-tts"
+version = "0.1.0"
+description = "Small, natural text-to-speech that runs on a normal computer: 107 M parameters, no big GPU, open weights."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Marvin Salimi" }]
+keywords = ["text-to-speech", "tts", "styletts2", "voice", "on-device"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Multimedia :: Sound/Audio :: Speech",
+]
+dependencies = [
+  "torch>=2.4",
+  "numpy>=1.26",
+  "safetensors>=0.4",
+  "huggingface_hub>=0.25",
+  "soundfile>=0.12.1",
+  "espeakng-loader>=0.2.4",     # the espeak-ng library (GPLv3) as its own package: see NOTICE
+]
+
+[project.optional-dependencies]
+serve = ["fastapi>=0.110", "uvicorn>=0.29"]
+dev = ["pytest>=8", "fastapi>=0.110", "httpx>=0.27"]
+
+[project.scripts]
+komodo = "komodo_tts.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/heynomads/komodo-tts"
+
+[tool.setuptools]
+packages = ["komodo_tts"]

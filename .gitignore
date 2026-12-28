@@ -1,0 +1,23 @@
+# Never commit audio, weights, datasets or secrets
+*.wav
+*.flac
+*.mp3
+*.pth
+*.pt
+*.safetensors
+*.ckpt
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+.env
+*.pem
+secrets/
+logs/
+out/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/

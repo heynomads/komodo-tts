@@ -1,0 +1,25 @@
+# Python packages for this repo's own scripts (prep, gates, tools, render,
+# vocoder head). Training runs in its own environment: the default track's
+# era-matched venv (torch 2.0.1 cu118) is built by training/train_official.sh;
+# the Kokoro track's by training/setup_box.sh. espeak-ng comes from your OS
+# package manager.
+numpy<2
+soundfile
+librosa
+pyyaml
+torch
+torchaudio
+kokoro
+misaki[en]
+phonemizer-fork
+espeakng-loader
+huggingface_hub
+transformers
+faster-whisper          # gates/asr_gate.py, tools/cut_and_transcribe.py
+openai-whisper          # gates/ear.py
+scipy                   # gates/ear.py
+panns-inference         # tools/corpus_trial.py
+resemblyzer             # tools/corpus_trial.py
+# vocoder head: pip install --no-deps "git+https://github.com/gemelo-ai/vocos@c859e3b7b534f3776a357983029d34170ddd6fc3"
+pyloudnorm        # tools/export_voice.py sets each voice's loudness
+safetensors
