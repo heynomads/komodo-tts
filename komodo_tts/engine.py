@@ -42,8 +42,11 @@ SHORT = 15                      # phonemes: anything shorter ("Yes.") is outside
 CARRIER = "She walked home with the others."          # ... so it is spoken with this behind it, which is cut off again.
                                 # Not a hard consonant first: before "Two people ..." the voices said "goat" for "go"
 MAX_PITCH, MAX_ENERGY = 600.0, 14.0     # 246 ordinary sentences in six voices stayed below 350 Hz and 9.6
-PACE_LIMIT = 1.0                # no take faster than the voice's narrator usually speaks. Some draws ran 20-30 % faster
-                                # (willow: a third of 60 takes over 1.10); Marvin heard one as "sped up" (28 Dec 2026)
+PACE_LIMIT = 1.15               # a draw planned more than 15 % faster than the voice's narrator usually reads is drawn
+                                # again; nothing is slowed down. Some draws ran 20-26 % faster (willow: 23 % of 60 takes
+                                # over 1.15) and Marvin heard one as "sped up"; faster readings up to 1.15 are natural
+                                # (the narrators themselves vary more than that) and stay as they are (29 Dec 2026)
+DRAWS = 4                       # in 360 takes no sentence had more than 4 of 5 draws over the limit
 
 
 def file_options(name):
@@ -172,14 +175,22 @@ class Komodo:
     def _melody(self, line, speed, seed):
         sentence, ids, _ = line
         keep, ref = None, self._reference(sentence)
-        limit = self.voice.pace * speed * PACE_LIMIT if self.voice.pace else None
+        # voice.pace was measured with the voice's own speed in it: only the reader's --speed moves the limit
+        limit = self.voice.pace * speed / self.voice.speed * PACE_LIMIT if self.voice.pace else None
         if len(ids) < SHORT:
             ids, keep = T.with_carrier(sentence, CARRIER, self.voice.espeak)
-        for retry in range(4):                      # a melody no human voice could have is a misfire: draw another one
+        draws = []
+        for retry in range(DRAWS):
+            # a melody no human voice could have, or a reading far more rushed than the narrator's, is a misfire:
+            # draw another one (the first draw that is neither is kept as the model made it)
             rng = torch.Generator().manual_seed(int(hashlib.md5(sentence.encode()).hexdigest()[:8], 16) + seed + 7919 * retry)
-            m, samples = self.model.melody(ids, ref, rng, keep=keep, speed=speed, max_pace=limit)
-            if m["pitch"].max() <= MAX_PITCH and m["energy"].max() <= MAX_ENERGY:
+            m, samples, pace = self.model.melody(ids, ref, rng, keep=keep, speed=speed)
+            wild = bool(m["pitch"].max() > MAX_PITCH or m["energy"].max() > MAX_ENERGY)
+            draws.append((wild, pace, retry, m, samples, rng))
+            if not wild and (limit is None or pace <= limit):
                 break
+        # the good draw if there is one; otherwise the sane one with the calmest pace
+        _, _, _, m, samples, rng = min(draws, key=lambda t: (t[0], t[1] if limit and t[1] > limit else 0.0, t[2]))
         m["pitch"], m["energy"] = m["pitch"].clamp(max=MAX_PITCH), m["energy"].clamp(max=MAX_ENERGY)
         return {**m, "rng": rng, "samples": samples}
 

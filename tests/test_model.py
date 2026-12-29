@@ -46,15 +46,26 @@ def test_nothing_to_say(komodo):
         komodo.say("Hi.", speed=9)
 
 
-def test_pace_limit_slows_only_rushed_takes(komodo):
+def test_rushed_draws_are_drawn_again_never_slowed(komodo):
     import dataclasses
-    plain = komodo.say("Two three four five six seven.")
+    line = "Two three four five six seven."
+    plain, real = komodo.say(line), komodo.model.melody
+    paces = []
+    def spy(*a, **k):
+        out = real(*a, **k)
+        paces.append(out[2])
+        return out
+    komodo.model.melody = spy
     try:
-        komodo.voice = dataclasses.replace(komodo.voice, pace=1000.0)      # far above any take: nothing changes
-        assert np.array_equal(komodo.say("Two three four five six seven."), plain)
-        komodo.voice = dataclasses.replace(komodo.voice, pace=2.0)         # far below: the take is slowed to it
-        assert len(komodo.say("Two three four five six seven.")) > 2 * len(plain)
+        komodo.voice = dataclasses.replace(komodo.voice, pace=1000.0)      # far above any draw: the first one is kept
+        assert np.array_equal(komodo.say(line), plain) and len(paces) == 1
+        paces.clear()
+        komodo.voice = dataclasses.replace(komodo.voice, pace=2.0)         # far below: every draw is tried and the
+        rushed = komodo.say(line)                                          # calmest one is kept as the model made it
+        assert len(paces) == E.DRAWS and len(rushed) < 1.5 * len(plain)
+        assert np.array_equal(rushed, komodo.say(line))                    # still the same take every time
     finally:
+        komodo.model.melody = real
         komodo.voice = dataclasses.replace(komodo.voice, pace=None)
 
 
@@ -96,8 +107,8 @@ def test_impossible_melodies_never_reach_the_speaker(komodo, monkeypatch):
     real = komodo.model.melody
 
     def misfire(*a, **k):
-        m, samples = real(*a, **k)
-        return {**m, "pitch": m["pitch"] + 18000, "energy": m["energy"] + 850}, samples
+        m, samples, pace = real(*a, **k)
+        return {**m, "pitch": m["pitch"] + 18000, "energy": m["energy"] + 850}, samples, pace
 
     monkeypatch.setattr(komodo.model, "melody", misfire)
     m = komodo._melody(komodo._plan("Hello over there, my friend.", E.STYLES["lively"])[0], 1.0, 0)

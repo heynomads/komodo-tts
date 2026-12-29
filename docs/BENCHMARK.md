@@ -46,12 +46,12 @@ for synthetic speech.
 | Phonon 31M | Easton | 4.44 | 1.3 % |
 | Pocket TTS | alba | 4.41 | 1.3 % |
 | Kokoro | bf_emma | 4.39 | 2.0 % |
-| **Komodo** | willow | 4.39 | 2.2 % |
 | Kokoro | am_michael | 4.38 | 1.8 % |
+| **Komodo** | willow | 4.38 | 2.2 % |
 | Pocket TTS | michael | 4.38 | 1.3 % |
-| **Komodo** | heron | 4.25 | 0.8 % |
+| **Komodo** | heron | 4.25 | 1.0 % |
 | **Komodo** | granite | 4.12 | 1.6 % |
-| **Komodo** | basalt | 4.08 | 1.8 % |
+| **Komodo** | basalt | 4.07 | 2.3 % |
 | **Komodo** | timber | 3.82 | 3.9 % |
 | **Komodo** | maple | 3.80 | 1.5 % |
 
@@ -68,7 +68,7 @@ clips of the dataset our voices learned from, none used in training), and had ev
 | Supertonic 3 (F1) | 4.48 | 72 of 72 |
 | Phonon 31M (Easton) | 4.42 | 70 of 72 |
 | Pocket TTS (alba) | 4.39 | 70 of 72 |
-| **Komodo** (the voice trained on that narrator) | 4.08 | 59 of 72 |
+| **Komodo** (the voice trained on that narrator) | 4.08 | 58 of 72 |
 | **the real narrators** | 3.89 |  |
 
 The score prefers every one of these models to the people. It is not only background noise in home recordings: among the
@@ -77,11 +77,15 @@ can't tell which voice sounds more human. That cuts both ways: it doesn't show t
 
 The limits: six narrators, one dataset of volunteer audiobook recordings, one scoring model (`utmos22_strong`).
 
-**Pace.** On the same 72 sentences (five takes each) the six voices take, in the median, 6 % longer than their narrators.
-Some takes used to run much faster: willow's default take of the first sentence needed 8.5 s where its narrator took
-11.2 s. Since 28 Dec no take is faster than the voice's narrator usually speaks (each voice knows that pace). Takes more
-than 15 % faster than the narrator's own reading of the same sentence fell from 8 % to 2 %. Komodo's rows in both tables
-were measured again with this limit; the scores barely moved (4.07 to 4.08 on the 72 sentences).
+**Pace.** On the same 72 sentences (five takes each) the six voices take, in the median, 5 % longer than their narrators.
+A few draws used to come out rushed: willow's default take of the first sentence needed 8.5 s where its narrator took
+11.2 s. Since 29 Dec a draw planned more than 15 % faster than the voice's narrator usually reads is drawn again (each
+voice knows that pace). Nothing is slowed down, and faster readings within that range stay as they are, as people's do.
+This replaced 24 of the 360 takes; the other 336 are exactly as before. That first sentence now takes 9.8 s. Takes more
+than 15 % faster than the narrator's own reading of the same sentence fell from 8 % to 6 % (the narrators read some
+sentences much slower than they usually do), more than 25 % faster from 1.9 % to 1.4 %. The replacements keep their
+melody: the pitch range of willow's was 4.7 semitones against 4.6 for the takes they replaced, basalt's 5.7 against 5.5.
+Komodo's rows in both tables were measured again; the scores barely moved (4.07 to 4.08 on the 72 sentences).
 
 We have not run a listening test with independent listeners, and we have not compared Komodo with paid services.
 

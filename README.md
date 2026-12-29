@@ -54,8 +54,9 @@ komodo say "Wait. [pause 2s] Now."           # an exact pause, anywhere
 ```
 
 It reads `.txt` and `.md` files. Prices, dates, times, units, phone numbers, web addresses and "Henry VIII" are read the way
-people say them. On the same computer, the same text always gives the same audio; `--seed 1` gives another take. No
-voice reads faster than its narrator usually speaks; `--speed 1.2` makes it quicker, `--speed 0.8` slower.
+people say them. On the same computer, the same text always gives the same audio; `--seed 1` gives another take. A
+reading that comes out much faster than the voice's narrator usually speaks is drawn again, never slowed down;
+`--speed 1.2` makes it quicker, `--speed 0.8` slower.
 
 ## In your code
 
