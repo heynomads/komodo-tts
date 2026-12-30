@@ -11,8 +11,8 @@ komodo say "Hello there."                          # writes hello-there.wav
 komodo say story.txt -v granite -o story.mp3       # a whole text, another voice, an MP3
 ```
 
-**Listen first:** [all six voices](https://huggingface.co/heynomads/komodo-voices), and the same sentences read by the
-real narrator, by Komodo and by Kokoro.
+**Listen first:** [all six voices](https://huggingface.co/heynomads/komodo-voices), each next to the real narrator it
+learned from, reading a sentence Komodo never heard in training.
 
 ## Why Komodo
 
@@ -22,9 +22,6 @@ real narrator, by Komodo and by Kokoro.
 - **You can make your own voice, and it can sound better than these six.** They learned from volunteers reading at
   home; clean studio-quality recordings give a clearer voice. The [step-by-step guide](https://github.com/heynomads/komodo-tts/blob/main/docs/CLONE_A_VOICE.md)
   and the [full recipe](https://github.com/heynomads/komodo-tts/blob/main/docs/TRAINING.md) are here, with [everything that failed](https://github.com/heynomads/komodo-tts/blob/main/docs/FINDINGS.md) on the way.
-
-Need many languages, or the smallest download? Look at Kokoro, KittenTTS or Phonon. They are good, and
-[we measured them too](#how-fast-how-big).
 
 ## Voices
 
@@ -80,24 +77,14 @@ komodo serve                                 # http://127.0.0.1:8000/v1/audio/sp
 
 ## How fast, how big
 
-One MacBook Pro (M4 Pro), 27 Dec 2026, the same texts for every model. We ran them all ourselves:
+Measured on one MacBook Pro (M4 Pro), 27 Dec 2026:
 
-| model | parameters | licence | speed on this Mac |
-|---|---|---|---|
-| Phonon 31M | 31M | Apache-2.0 | 49x real time |
-| Kokoro | 82M | Apache-2.0 | 21x (15x without the graphics chip) |
-| **Komodo** | **107M** | Apache-2.0 code, [open voices](https://github.com/heynomads/komodo-tts/blob/main/WEIGHTS.md) | **20x** (8x without the graphics chip) |
-| Pocket TTS | 100M | CC BY 4.0 | 12x |
-| KittenTTS 2 Mini | 82M | Apache-2.0 | 7x |
-| Supertonic 3 | 99M | OpenRAIL | 7x |
-
-Pocket TTS, KittenTTS and Supertonic ran on the processor, as their packages do by default, so compare them with Komodo's
-8x. The first sound comes after about 0.3 s (0.8 s without the graphics chip).
-
-**Does it sound better than the others?** We can't show that, so we don't claim it. The usual automatic score (UTMOS) puts
-Komodo below most of them. But that score also prefers machines to people: we had 72 sentences read by real narrators and
-by each model, and it put Kokoro, KittenTTS and Supertonic above the real person 72 times out of 72. All numbers are in
-[docs/BENCHMARK.md](https://github.com/heynomads/komodo-tts/blob/main/docs/BENCHMARK.md). Listen, and decide for yourself.
+| | |
+|---|---|
+| size | 107M parameters, 216 MB per voice |
+| speed with the graphics chip | 20x real time: an hour of speech in about 3 minutes |
+| speed on the processor alone | 8x real time |
+| first sound | after about 0.3 s (0.8 s on the processor alone) |
 
 ## What it can't do
 
@@ -121,7 +108,7 @@ Want to clone any voice from a 10-second clip, or need 31 languages? That is our
 - **The voices** are fine-tuned from [StyleTTS 2](https://github.com/yl4579/StyleTTS2) by Yinghao Aaron Li et al. (MIT
   code; the pre-trained weights have [their own terms](https://github.com/yl4579/StyleTTS2#license)), on
   [Hi-Fi TTS](https://openslr.org/109) by NVIDIA (CC BY 4.0, made from public-domain LibriVox recordings). You may use
-  them commercially. Credit Hi-Fi TTS when you share a voice.
+  them commercially. Credit Hi-Fi TTS when you share a voice. Full terms: [WEIGHTS.md](https://github.com/heynomads/komodo-tts/blob/main/WEIGHTS.md).
 - **Pronunciation:** espeak-ng (GPLv3), installed as its own package. Details: [NOTICE](https://github.com/heynomads/komodo-tts/blob/main/NOTICE).
 
 **Please play fair.** Tell your listeners the speech is made by a computer, and never use it to pass as a real person.
