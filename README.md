@@ -22,6 +22,10 @@ learned from, reading a sentence Komodo never heard in training.
 - **You can make your own voice, and it can sound better than these six.** They learned from volunteers reading at
   home; clean studio-quality recordings give a clearer voice. The [step-by-step guide](https://github.com/heynomads/komodo-tts/blob/main/docs/CLONE_A_VOICE.md)
   and the [full recipe](https://github.com/heynomads/komodo-tts/blob/main/docs/TRAINING.md) are here, with [everything that failed](https://github.com/heynomads/komodo-tts/blob/main/docs/FINDINGS.md) on the way.
+- **Not only English.** The six ready voices speak English. To train your own voice in another language, use the repo's
+  [second engine](https://github.com/heynomads/komodo-tts/blob/main/docs/CLONE_A_VOICE.md#appendix-a--the-kokoro-track-kokoro-82m-82m-parameters): it builds on Kokoro, which already
+  speaks Spanish, French, Italian, Portuguese, Hindi, Japanese and Mandarin. That's how we trained our Spanish voice. For
+  German we built our own starting point (13 speakers, 29.6 hours of studio audiobooks): [docs/GERMAN.md](https://github.com/heynomads/komodo-tts/blob/main/docs/GERMAN.md).
 
 ## Voices
 
@@ -88,7 +92,9 @@ Measured on one MacBook Pro (M4 Pro), 27 Dec 2026:
 
 ## What it can't do
 
-- **English only** for now.
+- **Ready voices in English only** for now, and `komodo say` plays voices from the main engine only. The second engine's
+  player already takes Kokoro's languages; its data-prep script handles English and German, so another language needs a
+  small change there (the [German scripts](https://github.com/heynomads/komodo-tts/tree/main/german) show how).
 - **No voice cloning from a short clip.** A new voice is a training run: 1-3 hours of clean recordings, one rented GPU,
   about $12 in our test. The whole recipe is here: [docs/TRAINING.md](https://github.com/heynomads/komodo-tts/blob/main/docs/TRAINING.md).
 - **No acting on command.** There is no "sad" or "angry" switch. These are narrators, and they narrate.
